@@ -3,3 +3,5 @@ __pycache__/
 .claude/
 *.egg-info/
 .env
+arb_state.json
+arb_opportunities.jsonl

@@ -1,0 +1,50 @@
+{
+  "alert_email_to": "",
+
+  "thresholds": {
+    "min_edge_per_share": 0.005,
+    "min_net_return": 0.01,
+    "min_profit_usd": 10,
+    "min_annualized": 0.06,
+    "soft_min_edge": 0.05,
+    "alert_soft": false,
+    "realert_hours": 12,
+    "improve_pp": 0.5
+  },
+
+  "costs": {
+    "funding_cost_pct": 0.005,
+    "fixed_costs_usd": 0,
+    "resolution_lag_days": 3,
+    "max_position_usd": 5000
+  },
+
+  "fees": {
+    "kalshi_taker": 0.07,
+    "poly_default_rate": 0.04
+  },
+
+  "pairs": [
+    {
+      "name": "Tesla–SpaceX Merger",
+      "relation": "kalshi_implies_poly",
+      "note": "Kalshi verlangt eine bindende Vereinbarung, Polymarket nur eine offizielle Ankündigung -> Kalshi(d1) => Polymarket(d2) für d1 <= d2.",
+      "kalshi": {
+        "event_ticker": "KXCOMPANYACTIONMERGER-27",
+        "series": "KXCOMPANYACTIONMERGER",
+        "keywords": ["tesla", "spacex"]
+      },
+      "polymarket": {
+        "slug": "tesla-and-spacex-merger-officially-announced-by",
+        "keywords": ["tesla", "spacex", "merger"]
+      }
+    }
+  ],
+
+  "discover": {
+    "polymarket_ladders": true,
+    "kalshi_ladders": true,
+    "max_poly_events": 500,
+    "max_kalshi_events": 2000
+  }
+}
