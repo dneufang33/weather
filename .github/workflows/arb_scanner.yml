@@ -1,0 +1,67 @@
+name: arb-scanner
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # konfigurierte Paare (Tesla–SpaceX), schnell
+    - cron: "7 * * * *"      # stündlich zusätzlich Leiter-Suche über alle Märkte
+    - cron: "13 7 * * *"     # täglicher Bericht (Cut-offs, Tiefe, beste Kombinationen)
+  workflow_dispatch:
+    inputs:
+      digest:
+        description: "Vollständigen Bericht per E-Mail senden"
+        type: boolean
+        default: true
+      discover:
+        description: "Leiter-Suche über alle Märkte"
+        type: boolean
+        default: true
+
+concurrency:
+  group: arb-scanner
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - name: Restore state
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            arb_state.json
+            arb_opportunities.jsonl
+          key: arb-state-${{ github.run_id }}
+          restore-keys: arb-state-
+
+      - name: Scan
+        env:
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
+          SCHEDULE: ${{ github.event.schedule }}
+          IN_DIGEST: ${{ inputs.digest }}
+          IN_DISCOVER: ${{ inputs.discover }}
+        run: |
+          touch arb_opportunities.jsonl
+          ARGS=""
+          if [ "$SCHEDULE" = "13 7 * * *" ] || [ "$IN_DIGEST" = "true" ]; then ARGS="$ARGS --digest"; fi
+          if [ "$SCHEDULE" = "*/10 * * * *" ] || [ "$IN_DISCOVER" = "false" ]; then ARGS="$ARGS --no-discover"; fi
+          python arb_scanner.py $ARGS
+
+      - name: Save state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            arb_state.json
+            arb_opportunities.jsonl
+          key: arb-state-${{ github.run_id }}
